@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测测你的植物塑 🌿</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&display=swap');
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            background: linear-gradient(135deg, #e8f5e9 0%, #c8e6c9 50%, #a5d6a7 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 90%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.92);
+            border-radius: 24px;
+            padding: 40px 30px;
+            box-shadow: 0 20px 60px rgba(76, 175, 80, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .container::before {
+            content: '';
+            position: absolute;
+            top: -50px;
+            right: -50px;
+            width: 150px;
+            height: 150px;
+            background: radial-gradient(circle, rgba(129, 199, 132, 0.3) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        .home-page { text-align: center; animation: fadeIn 0.8s ease; }
+        
+        .plant-icon {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        
+        h1 {
+            font-size: 32px;
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .subtitle {
+            font-size: 16px;
+            color: #66bb6a;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .start-btn {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+            border: none;
+            padding: 16px 60px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+        }
+        
+        .start-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(76, 175, 80, 0.4);
+        }
+        
+        .quiz-page {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #81c784, #66bb6a);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+            width: 0%;
+        }
+        
+        .question-num {
+            font-size: 14px;
+            color: #81c784;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+        
+        .question-text {
+            font-size: 22px;
+            color: #333;
+            margin-bottom: 30px;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+        
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .option {
+            background: #f5f5f5;
+            border: 2px solid transparent;
+            border-radius: 16px;
+            padding: 16px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 16px;
+            color: #555;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .option:hover {
+            background: #e8f5e9;
+            border-color: #81c784;
+            transform: translateX(5px);
+        }
+        
+        .option.selected {
+            background: #c8e6c9;
+            border-color: #4caf50;
+            color: #2e7d32;
+        }
+        
+        .option-emoji { font-size: 24px; flex-shrink: 0; }
+        
+        .result-page {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.8s ease;
+        }
+        
+        .result-plant {
+            font-size: 100px;
+            margin: 20px 0;
+            animation: bounceIn 1s ease;
+        }
+        
+        @keyframes bounceIn {
+            0% { transform: scale(0); opacity: 0; }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .result-title {
+            font-size: 28px;
+            color: #2e7d32;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+        
+        .result-subtitle {
+            font-size: 18px;
+            color: #66bb6a;
+            margin-bottom: 20px;
+        }
+        
+        .result-card {
+            background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+            border-radius: 20px;
+            padding: 25px;
+            margin: 20px 0;
+            text-align: left;
+            border: 1px solid #c8e6c9;
+        }
+        
+        .result-card h3 {
+            color: #388e3c;
+            margin-bottom: 12px;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .result-card p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 15px;
+        }
+        
+        .traits {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 15px;
+            justify-content: center;
+        }
+        
+        .trait-tag {
+            background: #c8e6c9;
+            color: #2e7d32;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: none;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #66bb6a, #43a047);
+            color: white;
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-secondary {
+            background: white;
+            color: #66bb6a;
+            border: 2px solid #81c784;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+        }
+        
+        .leaf {
+            position: fixed;
+            font-size: 20px;
+            opacity: 0.3;
+            pointer-events: none;
+            animation: fall linear infinite;
+            z-index: 0;
+        }
+        
+        @keyframes fall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.3; }
+            90% { opacity: 0.3; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .share-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .share-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 350px;
+            width: 90%;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .share-content h3 { color: #2e7d32; margin-bottom: 15px; }
+        
+        .share-text {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #555;
+            margin: 15px 0;
+            line-height: 1.6;
+            word-break: break-all;
+        }
+        
+        .close-modal {
+            background: #e0e0e0;
+            border: none;
+            padding: 10px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: inherit;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 480px) {
+            .container { padding: 30px 20px; }
+            h1 { font-size: 26px; }
+            .question-text { font-size: 18px; }
+            .result-plant { font-size: 80px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="leaves-container"></div>
+    
+    <div class="container">
+        <div class="home-page" id="homePage">
+            <div class="plant-icon">🌱</div>
+            <h1>测测你的植物塑</h1>
+            <p class="subtitle">
+                如果把你比作一种植物，你会是哪种？<br>
+                是坚韧的仙人掌，还是温柔的樱花？<br>
+                快来发现属于你的植物灵魂吧！
+            </p>
+            <button class="start-btn" onclick="startQuiz()">开始测试 🌿</button>
+        </div>
+        
+        <div class="quiz-page" id="quizPage">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="question-num" id="questionNum">第 1 / 8 题</div>
+            <div class="question-text" id="questionText">加载中...</div>
+            <div class="options" id="optionsContainer"></div>
+        </div>
+        
+        <div class="result-page" id="resultPage">
+            <div class="result-plant" id="resultPlant">🌿</div>
+            <div class="result-title" id="resultTitle">你的植物塑</div>
+            <div class="result-subtitle" id="resultSubtitle">加载中...</div>
+            
+            <div class="traits" id="traitsContainer"></div>
+            
+            <div class="result-card">
+                <h3>📝 性格解析</h3>
+                <p id="resultDesc">加载中...</p>
+            </div>
+            
+            <div class="result-card">
+                <h3>💡 植物寄语</h3>
+                <p id="resultAdvice">加载中...</p>
+            </div>
+            
+            <div class="result-card">
+                <h3>🌸 最佳植物搭档</h3>
+                <p id="resultPartner">加载中...</p>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-primary" onclick="shareResult()">分享结果 📤</button>
+                <button class="btn btn-secondary" onclick="restartQuiz()">再测一次 🔄</button>
+            </div>
+        </div>
+    </div>
+    
+    <div class="share-modal" id="shareModal" onclick="closeModal(event)">
+        <div class="share-content" onclick="event.stopPropagation()">
+            <h3>📤 分享你的植物塑</h3>
+            <p style="color:#666; font-size:14px;">复制下方文字分享给好友：</p>
+            <div class="share-text" id="shareText"></div>
+            <button class="close-modal" onclick="closeModal()">关闭</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "周末的早晨，你最喜欢怎么开始新的一天？",
+                options: [
+                    { text: "睡到自然醒，享受慵懒时光", emoji: "😴", scores: { succulent: 3, cactus: 2, fern: 1 } },
+                    { text: "早起去公园散步或跑步", emoji: "🏃", scores: { sunflower: 3, bamboo: 2, rose: 1 } },
+                    { text: "泡杯咖啡，静静看书", emoji: "☕", scores: { lavender: 3, fern: 2, cherry: 1 } },
+                    { text: "约朋友出去吃喝玩乐", emoji: "🎉", scores: { sunflower: 2, rose: 3, cherry: 2 } }
+                ]
+            },
+            {
+                question: "遇到困难时，你的第一反应是？",
+                options: [
+                    { text: "冷静分析，寻找解决办法", emoji: "🧠", scores: { bamboo: 3, cactus: 2, fern: 1 } },
+                    { text: "向朋友倾诉，寻求支持", emoji: "🤝", scores: { cherry: 3, rose: 2, sunflower: 1 } },
+                    { text: "独自承受，默默坚持", emoji: "💪", scores: { cactus: 3, bamboo: 2, succulent: 1 } },
+                    { text: "先放一放，等心情好了再说", emoji: "😌", scores: { succulent: 3, lavender: 2, fern: 1 } }
+                ]
+            },
+            {
+                question: "你更喜欢哪种居住环境？",
+                options: [
+                    { text: "阳光明媚、通风良好的房间", emoji: "☀️", scores: { sunflower: 3, cactus: 2, rose: 1 } },
+                    { text: "温馨舒适、有绿植环绕的小窝", emoji: "🏠", scores: { fern: 3, lavender: 2, succulent: 1 } },
+                    { text: "简约干净、井井有条的空间", emoji: "✨", scores: { bamboo: 3, cactus: 2, fern: 1 } },
+                    { text: "充满艺术气息、浪漫氛围的地方", emoji: "🎨", scores: { cherry: 3, rose: 2, lavender: 1 } }
+                ]
+            },
+            {
+                question: "朋友眼中的你更像哪种类型？",
+                options: [
+                    { text: "温暖小太阳，总是带来正能量", emoji: "☀️", scores: { sunflower: 3, cherry: 2, rose: 1 } },
+                    { text: "可靠的大树，让人有安全感", emoji: "🌳", scores: { bamboo: 3, cactus: 2, fern: 1 } },
+                    { text: "神秘优雅，让人想靠近了解", emoji: "🌙", scores: { lavender: 3, fern: 2, cherry: 1 } },
+                    { text: "独立随性，有自己的小世界", emoji: "🌵", scores: { succulent: 3, cactus: 2, bamboo: 1 } }
+                ]
+            },
+            {
+                question: "你最喜欢的季节是？",
+                options: [
+                    { text: "春天，万物复苏充满希望", emoji: "🌸", scores: { cherry: 3, rose: 2, fern: 1 } },
+                    { text: "夏天，热情奔放充满活力", emoji: "☀️", scores: { sunflower: 3, cactus: 2, rose: 1 } },
+                    { text: "秋天，宁静诗意适合思考", emoji: "🍂", scores: { lavender: 3, fern: 2, bamboo: 1 } },
+                    { text: "冬天，安静内敛积蓄力量", emoji: "❄️", scores: { bamboo: 3, succulent: 2, cactus: 1 } }
+                ]
+            },
+            {
+                question: "在团队合作中，你通常扮演什么角色？",
+                options: [
+                    { text: "领导者，带领大家前进", emoji: "👑", scores: { bamboo: 3, sunflower: 2, rose: 1 } },
+                    { text: "协调者，维护团队和谐", emoji: "🕊️", scores: { cherry: 3, lavender: 2, fern: 1 } },
+                    { text: "执行者，默默完成任务", emoji: "🔧", scores: { cactus: 3, bamboo: 2, succulent: 1 } },
+                    { text: "创意者，提供新奇想法", emoji: "💡", scores: { rose: 3, cherry: 2, sunflower: 1 } }
+                ]
+            },
+            {
+                question: "你理想中的假期是什么样的？",
+                options: [
+                    { text: "去海边晒太阳，享受度假", emoji: "🏖️", scores: { sunflower: 3, cactus: 2, succulent: 1 } },
+                    { text: "去山里徒步，亲近大自然", emoji: "🏔️", scores: { fern: 3, bamboo: 2, lavender: 1 } },
+                    { text: "去城市旅行，探索新鲜事物", emoji: "🏙️", scores: { rose: 3, cherry: 2, sunflower: 1 } },
+                    { text: "宅在家里，做自己喜欢的事", emoji: "🏡", scores: { succulent: 3, lavender: 2, fern: 1 } }
+                ]
+            },
+            {
+                question: "用一句话形容你的生活态度？",
+                options: [
+                    { text: "向阳而生，永远积极向上", emoji: "🌻", scores: { sunflower: 3, rose: 2, cherry: 1 } },
+                    { text: "随遇而安，顺其自然", emoji: "🍃", scores: { fern: 3, lavender: 2, succulent: 1 } },
+                    { text: "坚韧不拔，永不放弃", emoji: "🎋", scores: { bamboo: 3, cactus: 2, fern: 1 } },
+                    { text: "精致优雅，追求品质", emoji: "🌹", scores: { rose: 3, lavender: 2, cherry: 1 } }
+                ]
+            }
+        ];
+        
+        const plantResults = {
+            sunflower: {
+                name: "向日葵",
+                emoji: "🌻",
+                subtitle: "阳光开朗的追光者",
+                desc: "你就像向日葵一样，永远朝着阳光生长。你性格开朗、热情大方，是朋友圈里的\"小太阳\"。你的乐观和积极总能感染身边的人，让周围充满温暖。你渴望被认可，但更重要的是，你懂得先照亮别人。",
+                advice: "记住，向日葵也会需要阴影来休息。不必时刻都保持完美状态，允许自己偶尔低落，那也是一种成长。",
+                partner: "薰衣草 —— 一个温柔安静的朋友，能在你疲惫时给你最舒适的陪伴。",
+                traits: ["乐观开朗", "热情大方", "正能量", "渴望认可"]
+            },
+            cactus: {
+                name: "仙人掌",
+                emoji: "🌵",
+                subtitle: "外刚内柔的沙漠战士",
+                desc: "你就像仙人掌一样，外表带刺、内心柔软。你独立坚强，习惯独自面对困难，不轻易向人示弱。但熟悉你的人都知道，你其实有一颗温暖的心，只是需要时间来打开。你的坚韧让人敬佩。",
+                advice: "偶尔放下防备，让别人看到你的柔软。你的刺保护了你，但也可能挡住了想要靠近你的人。",
+                partner: "多肉植物 —— 一个同样独立又可爱的伙伴，你们能互相理解彼此的空间需求。",
+                traits: ["独立坚强", "外冷内热", "坚韧不拔", "自我保护"]
+            },
+            bamboo: {
+                name: "竹子",
+                emoji: "🎋",
+                subtitle: "虚怀若谷的君子",
+                desc: "你就像竹子一样，中空有节、坚韧挺拔。你为人谦逊有礼，内心却有着强大的力量。你不喜欢张扬，但关键时刻总能挺身而出。你的成长是静默的，在地下扎根许久，只为有一天能直冲云霄。",
+                advice: "竹子需要风雨才能更加挺拔。不要害怕挑战和挫折，它们会让你变得更加强大。",
+                partner: "向日葵 —— 一个热情开朗的朋友，能为你的生活带来更多色彩和活力。",
+                traits: ["谦逊有礼", "坚韧不拔", "低调内敛", "志向远大"]
+            },
+            rose: {
+                name: "玫瑰",
+                emoji: "🌹",
+                subtitle: "浪漫优雅的完美主义者",
+                desc: "你就像玫瑰一样，美丽而带刺，优雅而有个性。你追求生活品质，注重细节，对自己要求很高。你浪漫多情，对美好事物有着敏锐的感知力。虽然有时显得有些挑剔，但那正是你对生活热爱的体现。",
+                advice: "玫瑰的美丽不需要完美来证明。学会接纳不完美，你会发现生活其实更加精彩。",
+                partner: "竹子 —— 一个沉稳可靠的伙伴，能给你最坚实的支持和最中肯的建议。",
+                traits: ["浪漫优雅", "追求完美", "敏锐细腻", "个性鲜明"]
+            },
+            lavender: {
+                name: "薰衣草",
+                emoji: "💜",
+                subtitle: "宁静致远的治愈系",
+                desc: "你就像薰衣草一样，散发着淡淡的幽香，宁静而治愈。你性格温和，善于倾听，是朋友心中的\"心灵疗愈师\"。你喜欢安静的环境，享受独处的时光。你的存在本身就是一种安慰。",
+                advice: "薰衣草的香气需要靠近才能闻到。不要把自己藏得太深，让更多人感受到你的美好。",
+                partner: "向日葵 —— 一个阳光开朗的朋友，能带你走出舒适区，体验更多精彩。",
+                traits: ["宁静温和", "善于倾听", "治愈系", "享受独处"]
+            },
+            cherry: {
+                name: "樱花",
+                emoji: "🌸",
+                subtitle: "绚烂而短暂的浪漫主义者",
+                desc: "你就像樱花一样，美丽而短暂，绚烂而令人难忘。你感性浪漫，珍惜每一个当下，懂得欣赏生活中的小确幸。你害怕错过，所以总是全力以赴。你的存在让这个世界变得更加美好。",
+                advice: "樱花的美丽在于它懂得绽放和凋零。学会接受变化，珍惜过程而非结果，你会更加从容。",
+                partner: "竹子 —— 一个沉稳持久的伙伴，能给你长久的陪伴和安心的感觉。",
+                traits: ["感性浪漫", "珍惜当下", "美丽动人", "害怕错过"]
+            },
+            fern: {
+                name: "蕨类植物",
+                emoji: "🌿",
+                subtitle: "低调内敛的适应大师",
+                desc: "你就像蕨类植物一样，低调而顽强，能在各种环境中生存。你性格随和，适应力强，不喜欢与人争抢。你有着独特的审美，喜欢自然和复古的事物。你的温柔和包容让人感到舒适。",
+                advice: "蕨类植物在阴暗处也能生长，但也需要偶尔的阳光。不要总把自己放在角落，你值得被看见。",
+                partner: "玫瑰 —— 一个热情有个性的朋友，能为你的生活增添更多色彩和激情。",
+                traits: ["低调随和", "适应力强", "温柔包容", "独特审美"]
+            },
+            succulent: {
+                name: "多肉植物",
+                emoji: "🪴",
+                subtitle: "可爱治愈的萌系担当",
+                desc: "你就像多肉植物一样，圆润可爱，让人忍不住想要呵护。你性格温和，容易满足，小小的快乐就能让你开心一整天。你不喜欢复杂的人际关系，更享受简单纯粹的生活。你的可爱是天生的，不需要刻意。",
+                advice: "多肉植物需要适量浇水，太多反而会烂根。学会适度付出，保护自己，才能长久地可爱下去。",
+                partner: "仙人掌 —— 一个同样独立又有个性的伙伴，你们能互相理解，互不打扰又彼此陪伴。",
+                traits: ["可爱治愈", "容易满足", "简单纯粹", "温和友善"]
+            }
+        };
+        
+        let currentQuestion = 0;
+        let scores = {
+            sunflower: 0, cactus: 0, bamboo: 0, rose: 0,
+            lavender: 0, cherry: 0, fern: 0, succulent: 0
+        };
+        
+        function createLeaves() {
+            const container = document.getElementById('leaves-container');
+            const leaves = ['🍃', '🌿', '🍀', '🌱'];
+            for (let i = 0; i < 15; i++) {
+                const leaf = document.createElement('div');
+                leaf.className = 'leaf';
+                leaf.textContent = leaves[Math.floor(Math.random() * leaves.length)];
+                leaf.style.left = Math.random() * 100 + 'vw';
+                leaf.style.animationDuration = (Math.random() * 10 + 8) + 's';
+                leaf.style.animationDelay = Math.random() * 10 + 's';
+                leaf.style.fontSize = (Math.random() * 15 + 15) + 'px';
+                container.appendChild(leaf);
+            }
+        }
+        
+        createLeaves();
+        
+        function startQuiz() {
+            document.getElementById('homePage').style.display = 'none';
+            document.getElementById('quizPage').style.display = 'block';
+            showQuestion();
+        }
+        
+        function showQuestion() {
+            const q = questions[currentQuestion];
+            document.getElementById('questionNum').textContent = `第 ${currentQuestion + 1} / ${questions.length} 题`;
+            document.getElementById('questionText').textContent = q.question;
+            
+            const progress = ((currentQuestion) / questions.length) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+            
+            const container = document.getElementById('optionsContainer');
+            container.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('div');
+                btn.className = 'option';
+                btn.innerHTML = `<span class="option-emoji">${opt.emoji}</span><span>${opt.text}</span>`;
+                btn.onclick = () => selectOption(index);
+                container.appendChild(btn);
+            });
+        }
+        
+        function selectOption(index) {
+            const q = questions[currentQuestion];
+            const selected = q.options[index];
+            
+            for (let key in selected.scores) {
+                scores[key] += selected.scores[key];
+            }
+            
+            const options = document.querySelectorAll('.option');
+            options[index].classList.add('selected');
+            
+            setTimeout(() => {
+                currentQuestion++;
+                if (currentQuestion < questions.length) {
+                    showQuestion();
+                } else {
+                    showResult();
+                }
+            }, 400);
+        }
+        
+        function showResult() {
+            document.getElementById('quizPage').style.display = 'none';
+            document.getElementById('resultPage').style.display = 'block';
+            
+            let maxScore = -1;
+            let resultKey = '';
+            for (let key in scores) {
+                if (scores[key] > maxScore) {
+                    maxScore = scores[key];
+                    resultKey = key;
+                }
+            }
+            
+            const result = plantResults[resultKey];
+            
+            document.getElementById('resultPlant').textContent = result.emoji;
+            document.getElementById('resultTitle').textContent = `你是 —— ${result.name}`;
+            document.getElementById('resultSubtitle').textContent = result.subtitle;
+            document.getElementById('resultDesc').textContent = result.desc;
+            document.getElementById('resultAdvice').textContent = result.advice;
+            document.getElementById('resultPartner').textContent = result.partner;
+            
+            const traitsContainer = document.getElementById('traitsContainer');
+            traitsContainer.innerHTML = '';
+            result.traits.forEach(trait => {
+                const tag = document.createElement('span');
+                tag.className = 'trait-tag';
+                tag.textContent = trait;
+                traitsContainer.appendChild(tag);
+            });
+            
+            window.currentResult = result;
+        }
+        
+        function restartQuiz() {
+            currentQuestion = 0;
+            scores = {
+                sunflower: 0, cactus: 0, bamboo: 0, rose: 0,
+                lavender: 0, cherry: 0, fern: 0, succulent: 0
+            };
+            document.getElementById('resultPage').style.display = 'none';
+            document.getElementById('homePage').style.display = 'block';
+        }
+        
+        function shareResult() {
+            const r = window.currentResult;
+            const text = `🌿 测测你的植物塑 🌿\\n\\n我是【${r.name}】${r.emoji}\\n${r.subtitle}\\n\\n我的特质：${r.traits.join('、')}\\n\\n${r.desc.substring(0, 50)}...\\n\\n快来测测你是什么植物吧！`;
+            
+            document.getElementById('shareText').textContent = text;
+            document.getElementById('shareModal').style.display = 'flex';
+            
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(text).then(() => {
+                    document.getElementById('shareText').textContent = text + '\\n\\n✅ 已复制到剪贴板！';
+                });
+            }
+        }
+        
+        function closeModal(e) {
+            if (!e || e.target.id === 'shareModal') {
+                document.getElementById('shareModal').style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>
